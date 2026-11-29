@@ -16,6 +16,17 @@ describe('Manifest V3', () => {
         });
     });
 
+    test('declares a stable Firefox add-on ID only for Firefox', () => {
+        expect(manifest.__firefox__browser_specific_settings).toEqual({
+            gecko: {
+                id: 'recent-tabs@matusferko',
+                strict_min_version: '140.0',
+                data_collection_permissions: { required: ['none'] },
+            },
+        });
+        expect(manifest.browser_specific_settings).toBeUndefined();
+    });
+
     test('uses the Manifest V3 action command', () => {
         expect(manifest.commands._execute_action).toBeDefined();
         expect(manifest.commands._execute_browser_action).toBeUndefined();
