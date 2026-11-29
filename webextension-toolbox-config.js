@@ -7,6 +7,19 @@ module.exports = {
     webpack: (config) => {
         const getEntries = config.entry;
 
+        // The toolbox's EnvironmentPlugin prefers a NODE_ENV inherited from
+        // the shell over the build mode, which can bundle React's development
+        // build into a production package. Webpack's `mode` already defines
+        // process.env.NODE_ENV, so let it be the single source of truth.
+        for (const plugin of config.plugins) {
+            if (
+                plugin instanceof webpack.EnvironmentPlugin ||
+                plugin.constructor.name === 'EnvironmentPlugin'
+            ) {
+                plugin.keys = plugin.keys.filter((key) => key !== 'NODE_ENV');
+            }
+        }
+
         config.output.globalObject = 'globalThis';
         config.plugins.push(
             new webpack.DefinePlugin({
